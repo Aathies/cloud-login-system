@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Cloud Login System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <form>
+            <h1>Welcome, {{ name }}!</h1>
+            <p class="subtitle">You have successfully logged in.</p>
+            <p>Your Cloud Login System dashboard is ready.</p>
+            <a href="/logout">
+                <button type="button">Logout</button>
+            </a>
+        </form>
+    </div>
+</body>
+</html>
