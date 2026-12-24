@@ -1,12 +1,12 @@
+cat > Jenkinsfile <<'EOF'
 pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
-                echo 'GitHub source code checked out successfully.'
+                echo 'GitHub source code downloaded.'
             }
         }
 
@@ -17,15 +17,23 @@ pipeline {
                     test -f requirements.txt
                     test -f Dockerfile
                     test -f docker-compose.yml
-                    echo "All required project files are present."
+                    echo "Project files verified."
                 '''
             }
         }
 
-        stage('Build Status') {
+        stage('Docker Version') {
             steps {
-                echo 'Initial CI pipeline completed successfully!'
+                sh 'docker --version'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t cloud-login-system:${BUILD_NUMBER} .'
+                sh 'docker tag cloud-login-system:${BUILD_NUMBER} cloud-login-system:latest'
             }
         }
     }
 }
+EOF
