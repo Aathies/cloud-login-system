@@ -21,16 +21,27 @@ pipeline {
             }
         }
 
-        stage('Docker Version') {
+        stage('Check Docker') {
             steps {
-                sh 'docker --version'
+                sh '''
+                    docker --version
+                    docker compose version
+                    docker ps
+                '''
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Deploy Application') {
             steps {
-                sh 'docker build -t cloud-login-system:${BUILD_NUMBER} .'
-                sh 'docker tag cloud-login-system:${BUILD_NUMBER} cloud-login-system:latest'
+                sh '''
+                    cd /opt/cloud-login-system
+
+                    docker compose config -q
+
+                    docker compose up -d --build web
+
+                    docker compose ps
+                '''
             }
         }
     }
