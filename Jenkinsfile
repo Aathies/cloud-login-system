@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -51,14 +52,55 @@ pipeline {
             }
         }
 
-        stage('Deploy Application') {
+        stage('Build Image') {
             steps {
                 sh '''
                     cd /opt/cloud-login-system
 
                     docker compose config -q
+                    docker compose build web
 
-                    docker compose up -d --build web
+                    docker image inspect cloud-login-system-web:latest
+                '''
+            }
+        }
+
+        stage('Trivy Security Scan') {
+            steps {
+                sh '''
+                    docker run --rm \
+                      -v /var/run/docker.sock:/var/run/docker.sock \
+                      -v trivy-cache:/root/.cache/ \
+                      aquasec/trivy:latest image \
+                      --scanners vuln \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 0 \
+                      cloud-login-system-web:latest
+                '''
+            }
+        }
+
+        stage('Critical Vulnerability Gate') {
+            steps {
+                sh '''
+                    docker run --rm \
+                      -v /var/run/docker.sock:/var/run/docker.sock \
+                      -v trivy-cache:/root/.cache/ \
+                      aquasec/trivy:latest image \
+                      --scanners vuln \
+                      --severity CRITICAL \
+                      --exit-code 1 \
+                      cloud-login-system-web:latest
+                '''
+            }
+        }
+
+        stage('Deploy Application') {
+            steps {
+                sh '''
+                    cd /opt/cloud-login-system
+
+                    docker compose up -d web
 
                     docker compose ps
                 '''
@@ -66,3 +108,4 @@ pipeline {
         }
     }
 }
+
