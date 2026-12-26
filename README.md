@@ -1,9 +1,10 @@
-
 # Cloud Login System
 
-A containerized Flask authentication application with MySQL, Docker Compose, Nginx reverse proxy, Jenkins CI/CD and Trivy security scanning.
+A secure, containerized Flask authentication application demonstrating Linux, Docker, MySQL, Nginx, HTTPS, Jenkins CI/CD, automated testing, monitoring and container security scanning.
 
-## Architecture
+This project is developed and tested locally using Windows 10, WSL2 Ubuntu and Docker Desktop. It demonstrates cloud deployment concepts without requiring a paid cloud account.
+
+## 1. Architecture
 
 - Frontend: HTML, CSS, Flask templates
 - Backend: Python Flask
@@ -11,11 +12,14 @@ A containerized Flask authentication application with MySQL, Docker Compose, Ngi
 - Database: MySQL 8.0
 - Containerization: Docker and Docker Compose
 - Reverse proxy: Nginx
+- HTTPS: TLS 1.2 and TLS 1.3
 - CI/CD: Jenkins
 - Security scanning: Trivy
 - Automated testing: Pytest
+- Version control: Git and GitHub
+- Monitoring: Custom Bash monitoring script
 
-## Project Structure
+## 2. Project Structure
 
 ```text
 cloud-login-system/
@@ -26,22 +30,29 @@ cloud-login-system/
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── tests/
+│   └── test_app.py
 ├── templates/
 ├── static/
-├── .env
+├── scripts/
+│   └── monitor.sh
+├── .dockerignore
+├── .gitignore
 └── README.md
 ```
 
-## Prerequisites
+## 3. Prerequisites
 
-- Windows 10 with WSL2
+- Windows 10 Pro
+- WSL2
 - Ubuntu 22.04
 - Docker Desktop
 - Docker Compose
 - Git
+- Python 3
 - Nginx
+- Jenkins
 
-## Environment Configuration
+## 4. Environment Configuration
 
 Create a `.env` file in the project root.
 
@@ -57,56 +68,98 @@ Required variable names:
 
 Never commit `.env` or publish its values.
 
-## Start the Application
+## 5. Start the Application
 
 ```bash
 docker compose up -d --build
 ```
 
-Check services:
+Check container status:
 
 ```bash
 docker compose ps
 ```
 
-## Access the Application
+## 6. Access the Application
 
-- Nginx: http://localhost/
-- Flask: http://localhost:5000/
+- Nginx HTTPS: https://localhost/
+- Direct Flask: http://localhost:5000/
 - Jenkins: http://localhost:8080/
 
-## Stop the Application
+The local HTTPS certificate is self-signed. Browsers may display a certificate warning because it is not issued by a publicly trusted certificate authority.
+
+HTTP requests are redirected to HTTPS.
+
+## 7. Docker Operations
+
+Stop the application:
 
 ```bash
 docker compose stop
 ```
 
-Start again:
+Start it again:
 
 ```bash
 docker compose start
 ```
 
-## View Logs
+View application logs:
 
 ```bash
 docker compose logs --tail=100 web
+```
+
+View database logs:
+
+```bash
 docker compose logs --tail=100 db
 ```
 
-## Monitor Containers
+Monitor resource usage:
 
 ```bash
 docker stats
 ```
 
-## Run Automated Tests
+## 8. Automated Testing
+
+Install development dependencies in a separate virtual environment:
 
 ```bash
-pytest -q
+python3 -m venv /tmp/cloud-login-test-manual
 ```
 
-## Database Backup
+```bash
+/tmp/cloud-login-test-manual/bin/pip install -r requirements-dev.txt
+```
+
+Run tests:
+
+```bash
+/tmp/cloud-login-test-manual/bin/python -m pytest -v
+```
+
+The application test suite contains seven automated tests.
+
+## 9. Monitoring and Health Checks
+
+Run the monitoring script:
+
+```bash
+./scripts/monitor.sh
+```
+
+The script checks:
+
+- Docker Compose service status
+- MySQL health
+- Flask HTTP response
+- Nginx HTTP response
+- Jenkins HTTP response
+- Nginx service status
+
+## 10. Database Backup
 
 Create a logical MySQL backup:
 
@@ -116,7 +169,7 @@ docker exec cloud-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump --user
 
 Store backups securely outside the Git repository.
 
-## Database Recovery
+## 11. Database Recovery
 
 Restore a backup only after verifying its integrity and confirming the target database.
 
@@ -126,9 +179,9 @@ docker exec -i cloud-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --user=
 
 Do not restore over a live database without a verified backup and recovery plan.
 
-## CI/CD Pipeline
+## 12. CI/CD Pipeline
 
-Jenkins pipeline stages:
+The Jenkins pipeline includes:
 
 1. Checkout
 2. Verify Project Files
@@ -139,23 +192,12 @@ Jenkins pipeline stages:
 7. Critical Vulnerability Gate
 8. Deploy Application
 
-## Security Practices
+The latest verified Jenkins build completed successfully.
+
+## 13. Security Practices
 
 - Flask runs as a non-root container user.
 - Credentials are stored in `.env`.
 - `.env` is excluded from Git.
-- MySQL data uses a persistent Docker volume.
-- Docker resource limits are configured.
-- Trivy scans container images.
-- Critical vulnerabilities block deployment.
-
-## Important Persistent Volumes
-
-- `cloud-mysql-data`
-- `jenkins-data`
-
-Do not delete or prune these volumes without a verified migration and backup plan.
-
-## Project Status
-
-Production-readiness learning project with containerization, automated testing, CI/CD, security scanning, persistent storage, backup procedures and operational documentation.
+- Session cookies use Secure, HttpOnly and SameSite=Lax settings.
+- Security response
