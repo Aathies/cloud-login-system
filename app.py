@@ -1,4 +1,7 @@
+
 import os
+import sys
+import logging
 import mysql.connector
 
 from dotenv import load_dotenv
@@ -7,17 +10,31 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 load_dotenv()
 
+# Configure application logging to stdout for Docker
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    stream=sys.stdout,
+    force=True
+)
+
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
+
 def get_db_connection():
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT", 3306)),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
-    )
+    try:
+        return mysql.connector.connect(
+            host=os.getenv("DB_HOST"),
+            port=int(os.getenv("DB_PORT", 3306)),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD"),
+            database=os.getenv("DB_NAME")
+        )
+    except mysql.connector.Error:
+        app.logger.exception("Database connection failed")
+        raise
+
 
 @app.route("/")
 @app.route("/login", methods=["GET", "POST"])
@@ -42,8 +59,10 @@ def login():
         if user and check_password_hash(user["password"], password):
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
+            app.logger.info("User login successful")
             return redirect(url_for("dashboard"))
 
+        app.logger.warning("Failed login attempt")
         flash("Invalid email or password.")
 
     return render_template("login.html")
@@ -75,11 +94,13 @@ def register():
                 (name, email, hashed_password)
             )
             connection.commit()
+            app.logger.info("New user registration successful")
             flash("Registration successful. Please log in.")
             return redirect(url_for("login"))
 
         except mysql.connector.IntegrityError:
             connection.rollback()
+            app.logger.warning("Registration rejected: duplicate email")
             flash("This email is already registered.")
 
         finally:
@@ -92,6 +113,7 @@ def register():
 @app.route("/dashboard")
 def dashboard():
     if "user_id" not in session:
+        app.logger.warning("Unauthenticated dashboard access attempt")
         return redirect(url_for("login"))
 
     return render_template(
@@ -103,6 +125,7 @@ def dashboard():
 @app.route("/logout")
 def logout():
     session.clear()
+    app.logger.info("User logged out")
     flash("You have logged out successfully.")
     return redirect(url_for("login"))
 
