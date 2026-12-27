@@ -1,3 +1,12 @@
+
+import os
+
+# Configure a test-only secret before importing the application.
+os.environ.setdefault(
+    "FLASK_SECRET_KEY",
+    "test-secret-key-only"
+)
+
 import pytest
 
 from app import app
@@ -64,3 +73,4 @@ def test_password_hashing():
     assert hashed_password != password
     assert check_password_hash(hashed_password, password)
     assert not check_password_hash(hashed_password, "WrongPassword")
+
