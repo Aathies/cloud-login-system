@@ -4,18 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Cloud Login System</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 40px;
+            background: #172554;
+            color: white;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+        .dashboard {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .dashboard h1 {
+            color: #172554;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 17px;
+        }
+
+        .status {
+            margin-top: 25px;
+            padding: 18px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .session-title {
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .session-info {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 18px;
+            }
+
+            .navbar h2 {
+                font-size: 18px;
+            }
+
+            .dashboard {
+                margin: 25px 15px;
+                padding: 22px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <div class="container">
-        <form>
-            <h1>Welcome, {{ name }}!</h1>
-            <p class="subtitle">You have successfully logged in.</p>
-            <p>Your Cloud Login System dashboard is ready.</p>
-            <a href="/logout">
-                <button type="button">Logout</button>
-            </a>
-        </form>
-    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <h2>Cloud Login System</h2>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            Logout
+        </a>
+    </nav>
+
+    <!-- Dashboard -->
+    <main class="dashboard">
+
+        <h1>Hi, {{ name }}! 👋</h1>
+
+        <p class="subtitle">
+            Your login session has started successfully.
+        </p>
+
+        <!-- Session Confirmation -->
+        <div class="status">
+
+            <div class="session-title">
+                ✓ Session Active
+            </div>
+
+            <div class="session-info">
+                You are successfully authenticated.
+                Your login session is now active.
+                You can safely access your dashboard.
+            </div>
+
+        </div>
+
+        <p>
+            Welcome to your Cloud Login System dashboard.
+        </p>
+
+    </main>
+
 </body>
 </html>
