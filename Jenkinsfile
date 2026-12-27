@@ -38,17 +38,24 @@ pipeline {
 
         stage('Automated Tests') {
             steps {
-                sh '''
-                    TEST_VENV="/tmp/cloud-login-test-${BUILD_NUMBER}"
+                withCredentials([
+                    string(
+                        credentialsId: 'flask-secret-key',
+                        variable: 'FLASK_SECRET_KEY'
+                    )
+                ]) {
+                    sh '''
+                        TEST_VENV="/tmp/cloud-login-test-${BUILD_NUMBER}"
 
-                    python3 -m venv "$TEST_VENV"
+                        python3 -m venv "$TEST_VENV"
 
-                    "$TEST_VENV/bin/python" -m pip install --upgrade pip
+                        "$TEST_VENV/bin/python" -m pip install --upgrade pip
 
-                    "$TEST_VENV/bin/pip" install --no-cache-dir -r requirements-dev.txt
+                        "$TEST_VENV/bin/pip" install --no-cache-dir -r requirements-dev.txt
 
-                    "$TEST_VENV/bin/python" -m pytest -v
-                '''
+                        "$TEST_VENV/bin/python" -m pytest -v
+                    '''
+                }
             }
         }
 
